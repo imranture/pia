@@ -19,13 +19,13 @@ Price tracker for Turkish fashion e-commerce: **Koton**, **DeFacto**, and **LC W
 
 ## Categories tracked
 
-👔 Men's Shirts
-👖 Men's Pants
-👕 Men's T-Shirts
-👗 Women's Dresses
-🩱 Women's Skirts
-👖 Women's Pants
-👚 Women's T-Shirts
+- 👔 Men's Shirts
+- 👖 Men's Pants
+- 👕 Men's T-Shirts
+- 👗 Women's Dresses
+- 🩱 Women's Skirts
+- 👖 Women's Pants
+- 👚 Women's T-Shirts
 
 ---
 
