@@ -1,6 +1,6 @@
 # PIA — Price Intelligence App
 
-Real-time price tracker for Turkish fashion e-commerce: **Trendyol**, **Hepsiburada**, and **LC Waikiki**. Detects discounts, tracks price history, and surfaces trends on a polished dark dashboard.
+Price tracker for Turkish fashion e-commerce: **Koton**, **DeFacto**, and **LC Waikiki**. Detects real discounts (vs. 30-day price high), tracks price history, and surfaces trends on a polished dashboard.
 
 ## Stack
 
@@ -17,20 +17,31 @@ Real-time price tracker for Turkish fashion e-commerce: **Trendyol**, **Hepsibur
 
 ---
 
+## Categories tracked
+
+Men's Shirts · Men's Pants · Men's T-Shirts · Women's Dresses · Women's Skirts · Women's Pants · Women's T-Shirts
+
+---
+
 ## Setup
 
 ### 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com)
 2. Open the SQL editor and run `db/schema.sql` (creates tables + seeds stores)
-3. In **Settings → API**, copy your **Project URL** and **anon public key**
-4. Enable Row Level Security and set anon role to SELECT-only on all tables
+3. In **Settings → API**, copy your **Project URL**, **anon key**, and **service role key**
+4. Enable Row Level Security — anon role gets SELECT-only on all tables; service role is used by the scraper
 
 ### 2. Environment variables
 
 ```bash
+# Project root — used by the scraper
 cp .env.example .env
-# Fill in SUPABASE_URL and SUPABASE_KEY
+# Fill in SUPABASE_URL and SUPABASE_KEY (service role key)
+
+# Dashboard
+cp dashboard/.env.local.example dashboard/.env.local
+# Fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
 ```
 
 ### 3. Python scraper
@@ -40,8 +51,13 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 
-# Test a single scrape
-python scraper/run.py
+# Scrape everything
+python -m scraper.run
+
+# Scrape a single store or category
+python -m scraper.run koton
+python -m scraper.run men_pants
+python -m scraper.run defacto women_dresses
 
 # Run analysis
 python -m analysis.run_all
@@ -52,7 +68,6 @@ python -m analysis.run_all
 ```bash
 cd dashboard
 npm install
-# Create dashboard/.env.local with NEXT_PUBLIC_* vars
 npm run dev        # http://localhost:3000
 ```
 
@@ -60,18 +75,18 @@ npm run dev        # http://localhost:3000
 
 Add these secrets in **Settings → Secrets → Actions**:
 - `SUPABASE_URL`
-- `SUPABASE_KEY`
+- `SUPABASE_KEY` — use the **service role** key (scraper writes to the DB)
 
 The scraper runs automatically at **02:00 UTC (05:00 Istanbul)** every day.
-Trigger manually with `workflow_dispatch` from the Actions tab.
+Trigger manually from the **Actions** tab via `workflow_dispatch`.
 
 ### 6. Vercel deployment
 
-1. Import the `dashboard/` directory as a Vercel project
+1. Import the repo and set **Root Directory** to `dashboard`
 2. Add environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-3. Deploy — Vercel auto-deploys on every push to main
+3. Deploy — Vercel auto-deploys on every push to `main`
 
 ---
 
@@ -79,28 +94,42 @@ Trigger manually with `workflow_dispatch` from the Actions tab.
 
 ```
 pia/
-├── scraper/          # Playwright scrapers (Trendyol, Hepsiburada, LC Waikiki)
-├── analysis/         # Price delta, discount detection, trend aggregation
-├── db/               # Supabase client + schema
-├── dashboard/        # Next.js 14 app
-├── reports/          # JSON analysis outputs (git-ignored)
-├── .github/workflows # Daily cron job
+├── scraper/           # Playwright scrapers (Koton, DeFacto, LC Waikiki)
+├── analysis/          # Price delta, discount detection, trend aggregation
+├── db/                # Supabase client + schema
+├── dashboard/         # Next.js 14 app
+│   └── app/
+│       ├── api/       # Route handlers (products, history, status, …)
+│       └── components/# UI components
+├── .github/workflows/ # Daily cron job
 └── requirements.txt
 ```
 
+---
+
 ## Dashboard features
 
-- **Top Movers** — biggest price drops & rises in the last 24 h
-- **Price History Chart** — click any product for its full Recharts timeline
-- **Discount Heatmap** — brand × store grid coloured by avg discount depth
-- **Brand Comparison** — bar chart of avg current price per brand
-- **Trend Cards** — 7-day vs 30-day category averages with direction arrow
+| Component | Description |
+|---|---|
+| **Stats Bar** | Products tracked, avg price, on-sale count, active category |
+| **Featured Deals** | Top 5 products with the deepest real discount right now |
+| **Products Table** | Sortable, paginated table with price history on click; Excel export |
+| **Price History Chart** | Full Recharts price timeline for a selected product |
+| **Price Range** | Min / avg / max bar per store for the active category |
+| **Price Segments** | Grouped bar chart of product counts across price buckets |
+| **Discount Coverage** | % of products on sale per store with progress bars |
+| **Category Coverage** | Heatmap of product counts per store × category |
+| **Top Movers** | Biggest price drops and rises in the last 24 h |
+| **Trend Cards** | 7-day vs 30-day category averages with direction arrows |
+| **Discount Heatmap** | Brand × store grid coloured by avg discount depth |
+| **Brand Comparison** | Bar chart of avg current price per brand |
 
 ---
 
 ## Notes
 
-- Scraper throttles to ≥2 s per page and 5–10 s between sites
-- Max 5 pages per site per run (≈ 750 products total)
-- Price history rows are only inserted when price actually changes
-- Turkish price format (`1.299,90 TL` → `1299.90`) handled in `base_scraper.py`
+- Scraper throttles with 2–4 s per page and 5–10 s between scrapers
+- Up to 5 pages per scraper run per category
+- Price history rows are only inserted when the price actually changes
+- Discounts are calculated vs. the 30-day price high, not the store-reported original price
+- Turkish price format (`1.299,90 TL` → `1299.90`) is handled in `base_scraper.py`
