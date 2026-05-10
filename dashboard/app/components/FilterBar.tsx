@@ -36,7 +36,7 @@ export default function FilterBar({ store, setStore, category, setCategory }: Pr
               key={s}
               onClick={() => setStore(s)}
               className={`px-3 py-1.5 text-xs font-medium rounded border transition-all ${
-                isActive ? "text-white" : "border-slate-200 text-slate-500 hover:border-slate-400 hover:text-slate-700"
+                isActive ? "text-white" : "bg-white border-slate-300 text-slate-500 hover:border-slate-400 hover:text-slate-700"
               }`}
               style={isActive ? { backgroundColor: color ?? "#6c7c7c", borderColor: color ?? "#6c7c7c" } : undefined}
             >
@@ -51,7 +51,7 @@ export default function FilterBar({ store, setStore, category, setCategory }: Pr
       <select
         value={category}
         onChange={(e) => setCategory(e.target.value)}
-        className="px-3 py-1.5 text-xs font-medium rounded border border-slate-200 text-slate-700 bg-white hover:border-slate-300 focus:outline-none focus:border-slate-400 transition-all cursor-pointer"
+        className="px-3 py-1.5 text-xs font-medium rounded border border-slate-300 text-slate-700 bg-white hover:border-slate-400 focus:outline-none focus:border-slate-400 transition-all cursor-pointer"
       >
         {CATEGORIES.map((c) => (
           <option key={c.value} value={c.value}>

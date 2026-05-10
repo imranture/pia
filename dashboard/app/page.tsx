@@ -45,19 +45,19 @@ export default function Dashboard() {
   return (
     <main className="min-h-screen bg-bg text-slate-900">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-bg/90 border-b border-slate-200">
+      <header className="sticky top-0 z-30 bg-slate-800 border-b border-slate-700">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
           <button
             onClick={() => { setStore("all"); setCategory("men_shirts"); setSelectedProduct(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             className="flex items-baseline gap-3 hover:opacity-80 transition-opacity shrink-0"
           >
-            <span className="text-3xl font-black tracking-tight text-slate-900">PIA</span>
+            <span className="text-3xl font-black tracking-tight text-white">PIA</span>
             <span className="text-[13px] text-slate-400 font-normal hidden sm:block">Turkish Fashion Price Tracker</span>
           </button>
           <div className="flex items-center gap-4 shrink-0">
             <button
   onClick={() => setShowAbout(true)}
-  className="bg-indigo-500 text-white text-sm font-medium hover:bg-indigo-700 border border-slate-200 hover:border-slate-300 rounded px-3 py-1 transition-colors"
+  className="bg-teal-200 text-teal text-sm font-medium hover:bg-teal-300 border border-slate-200 hover:border-slate-300 rounded px-3 py-1 transition-colors"
 >
   About
 </button>

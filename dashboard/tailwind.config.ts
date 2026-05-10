@@ -12,7 +12,7 @@ const config: Config = {
         accent: "#059669",
         surface: "#ffffff",
         surface2: "#f1f5f9",
-        bg: "#f8fafc",
+        bg: "#e8edf2",
         drop: "#dc2626",
         rise: "#2563eb",
       },
