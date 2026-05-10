@@ -84,9 +84,9 @@ export default function CategoryCoverage({ activeCategory }: { activeCategory: s
               {CATEGORIES.map((cat) => (
                 <tr
                   key={cat.key}
-                  className={cat.key === activeCategory ? "bg-accent/5" : ""}
+                  className={cat.key === activeCategory ? "bg-indigo-50" : ""}
                 >
-                  <td className={`py-1.5 pr-3 whitespace-nowrap rounded-l ${cat.key === activeCategory ? "text-accent font-semibold" : "text-slate-500"}`}>
+                  <td className={`py-1.5 pr-3 whitespace-nowrap rounded-l ${cat.key === activeCategory ? "text-indigo-600 font-semibold" : "text-slate-500"}`}>
                     {cat.label}
                   </td>
                   {stores.map((s) => {
