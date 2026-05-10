@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   // Without a category filter (e.g. CategoryCoverage) we skip price history and
   // raise the cap so all stores/categories fit in one response.
   const withPrices = !!category;
-  const limit = Math.min(parseInt(searchParams.get("limit") || "50"), withPrices ? 600 : 5000);
+  const limit = Math.min(parseInt(searchParams.get("limit") || "50"), withPrices ? 1000 : 5000);
 
   const db = serverClient();
 

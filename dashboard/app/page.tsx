@@ -36,7 +36,7 @@ export default function Dashboard() {
   useEffect(() => {
     setAllProducts([]);
     setProductsLoading(true);
-    fetch(`/api/products?category=${category}&limit=600`)
+    fetch(`/api/products?category=${category}&limit=1000`)
       .then((r) => r.json())
       .then((d) => setAllProducts(Array.isArray(d) ? d : []))
       .finally(() => setProductsLoading(false));
