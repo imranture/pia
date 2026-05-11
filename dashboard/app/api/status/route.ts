@@ -8,11 +8,12 @@ export async function GET() {
 
   const { data } = await db
     .from("scrape_runs")
-    .select("finished_at, status, store_name, products_scraped")
+    .select("finished_at, store_name, products_scraped")
+    .eq("status", "success")
     .order("finished_at", { ascending: false })
-    .limit(5);
+    .limit(1);
 
-  const lastSuccess = data?.find((r) => r.status === "success");
+  const lastSuccess = data?.[0] ?? null;
 
   let label = "Never scraped";
   if (lastSuccess?.finished_at) {
