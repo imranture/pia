@@ -1,8 +1,8 @@
-name: Daily price scrape
+name: Weekly price scrape
 
 on:
   schedule:
-    - cron: '0 2 * * *'   # 02:00 UTC = 05:00 Istanbul time
+    - cron: '0 2 * * 1'   # Mondays 02:00 UTC = 05:00 Istanbul time
   workflow_dispatch:        # Allow manual trigger from GitHub UI
 
 jobs:

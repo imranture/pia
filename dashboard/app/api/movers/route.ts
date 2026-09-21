@@ -5,14 +5,14 @@ export const revalidate = 300;
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const hours = Math.min(parseInt(searchParams.get("hours") || "24"), 72);
+  const hours = Math.min(parseInt(searchParams.get("hours") || "24"), 168);
   const direction = searchParams.get("direction"); // "up" | "down" | null = both
   const limit = Math.min(parseInt(searchParams.get("limit") || "10"), 50);
 
   const db = serverClient();
   const cutoff = new Date(Date.now() - hours * 3_600_000).toISOString();
-  // Extend window to capture the "before" snapshot
-  const cutoffPrev = new Date(Date.now() - (hours + 48) * 3_600_000).toISOString();
+  // Extend window by 8 days to capture the previous weekly snapshot
+  const cutoffPrev = new Date(Date.now() - (hours + 192) * 3_600_000).toISOString();
 
   const { data, error } = await db
     .from("price_history")

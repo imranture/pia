@@ -86,7 +86,7 @@ export default function TopMovers({ store, category, onSelectProduct, onHasData 
 
   useEffect(() => {
     setLoading(true);
-    fetch("/api/movers?hours=24&limit=8")
+    fetch("/api/movers?hours=168&limit=8")
       .then((r) => r.json())
       .then((d) => {
         const filterStore = (arr: Mover[]) =>
@@ -111,7 +111,7 @@ export default function TopMovers({ store, category, onSelectProduct, onHasData 
     <div className="bg-surface rounded-lg border border-slate-200 overflow-hidden">
       <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
         <h2 className="text-sm font-semibold tracking-wide uppercase text-slate-600">
-          Top Movers <span className="text-slate-400 font-normal normal-case ml-1">24h</span>
+          Top Movers <span className="text-slate-400 font-normal normal-case ml-1">7d</span>
         </h2>
       </div>
 

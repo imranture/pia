@@ -7,7 +7,7 @@ Price tracker for Turkish fashion e-commerce: **Koton**, **DeFacto**, and **LC W
 | Layer | Tool |
 |-------|------|
 | Scraper | Python + Playwright |
-| Scheduler | GitHub Actions (daily cron) |
+| Scheduler | GitHub Actions (weekly cron) |
 | Database | Supabase (PostgreSQL) |
 | Analysis | Python scripts |
 | Frontend | Next.js 14 + Tailwind CSS |
@@ -107,7 +107,7 @@ pia/
 │   └── app/
 │       ├── api/       # Route handlers (products, history, status, …)
 │       └── components/# UI components
-├── .github/workflows/ # Daily cron job
+├── .github/workflows/ # Weekly cron job
 └── requirements.txt
 ```
 

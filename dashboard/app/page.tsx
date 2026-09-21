@@ -89,7 +89,7 @@ export default function Dashboard() {
               <span className="font-semibold" style={{ color: "#259400" }}>DeFacto</span>, and{" "}
               <span className="font-semibold" style={{ color: "#1f4ab7" }}>LC Waikiki</span> — across 7 categories
               including men's and women's shirts, pants, t-shirts, dresses, and skirts.
-              Prices are scraped daily and stored historically so you can spot real discounts,
+              Prices are scraped weekly and stored historically so you can spot real discounts,
               not just store-reported ones.
             </p>
 
