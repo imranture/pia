@@ -97,6 +97,7 @@ export default function Dashboard() {
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">How to use</h3>
               <ul className="text-sm text-slate-600 space-y-1.5">
                 <li><span className="font-medium text-slate-700">Filter</span> — select a store and category at the top to narrow the view.</li>
+                <li><span className="font-medium text-slate-700">Search</span> — use the search box in the products table header to find products by name or brand within the selected store and category.</li>
                 <li><span className="font-medium text-slate-700">Products table</span> — browse all tracked products, sort by price or discount, open on the store site, or download as Excel.</li>
                 <li><span className="font-medium text-slate-700">Price history</span> — click any product row to see its price trend over time.</li>
                 <li><span className="font-medium text-slate-700">Best Deals</span> — products with a real price drop vs their 30-day high, shown at the top.</li>
