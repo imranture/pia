@@ -48,16 +48,20 @@ export default function ProductsTable({ store, category, products, loading, onSe
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
+  const [query, setQuery] = useState("");
   const PAGE_SIZE = 30;
 
   useEffect(() => {
     setPage(1);
     setShowAll(false);
-  }, [category, store]);
+  }, [category, store, query]);
 
-  const filtered: Product[] = (store && store !== "all"
+  const q = query.trim().toLocaleLowerCase("tr-TR");
+  const filtered: Product[] = ((store && store !== "all"
     ? products.filter((p: any) => p.stores?.name?.toLowerCase() === store.toLowerCase())
-    : products) as Product[];
+    : products) as Product[]).filter(
+    (p) => !q || `${p.name ?? ""} ${p.brand ?? ""}`.toLocaleLowerCase("tr-TR").includes(q)
+  );
 
   function exportExcel() {
     const rows = sorted.map((p) => ({
@@ -125,6 +129,13 @@ export default function ProductsTable({ store, category, products, loading, onSe
           )}
         </h2>
         <div className="flex items-center gap-2">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search products…"
+            className="w-40 px-3 py-1.5 text-xs rounded border border-slate-300 text-slate-700 bg-white hover:border-slate-400 focus:outline-none focus:border-slate-400 transition-all"
+          />
           {(sortKey !== "discount" || sortDir !== "desc") && (
             <button
               onClick={() => { setSortKey("discount"); setSortDir("desc"); setPage(1); }}
@@ -161,7 +172,7 @@ export default function ProductsTable({ store, category, products, loading, onSe
           </div>
         ) : filtered.length === 0 ? (
           <p className="text-xs text-slate-400 py-10 text-center">
-            No products yet — run the scraper first.
+            {q ? `No products match "${query.trim()}".` : "No products yet — run the scraper first."}
           </p>
         ) : (
           <table className="w-full text-xs">
