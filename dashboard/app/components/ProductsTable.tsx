@@ -206,6 +206,7 @@ export default function ProductsTable({ store, category, products, loading, onSe
                       {p.image_url ? (
                         <img
                           src={p.image_url}
+                          referrerPolicy="no-referrer"
                           alt=""
                           className="w-8 h-8 object-cover rounded bg-slate-100"
                           onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}

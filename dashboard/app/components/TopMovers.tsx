@@ -48,6 +48,7 @@ function MoverRow({
         {mover.image_url ? (
           <img
             src={mover.image_url}
+            referrerPolicy="no-referrer"
             alt={mover.name}
             className="w-10 h-10 object-cover rounded shrink-0 bg-slate-100"
             onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}

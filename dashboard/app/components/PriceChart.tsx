@@ -36,7 +36,7 @@ interface Props {
   onClose?: () => void;
 }
 
-const DAYS_OPTIONS = [7, 14, 30, 60, 90];
+const DAYS_OPTIONS = [7, 14, 30, 60, 90, 365];
 
 function fmt(n: number) {
   return n.toLocaleString("tr-TR", { minimumFractionDigits: 2 }) + " ₺";
@@ -179,7 +179,7 @@ export default function PriceChart({ productId, onClose }: Props) {
               <Tooltip content={<CustomTooltip />} />
               {hasOriginal && (
                 <Line
-                  type="monotone"
+                  type="stepAfter"
                   dataKey="original"
                   name="Original"
                   stroke="rgba(100,116,139,0.4)"
@@ -190,7 +190,7 @@ export default function PriceChart({ productId, onClose }: Props) {
                 />
               )}
               <Line
-                type="monotone"
+                type="stepAfter"
                 dataKey="current"
                 name="Current"
                 stroke="#059669"

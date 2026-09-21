@@ -69,18 +69,16 @@ class KotonScraper(BaseScraper):
                 name = name_el.inner_text().strip() if name_el.count() else ""
 
                 image_url = ""
-                # Try multiple img selectors with different attributes
-                for img_selector in ["img", "[class*='product-image'] img", "[class*='image'] img"]:
-                    img_el = card.locator(img_selector).first
-                    if img_el.count():
-                        # Try src, data-src, data-lazy-src in order
-                        for attr in ["src", "data-src", "data-lazy-src"]:
-                            candidate = img_el.get_attribute(attr) or ""
-                            if candidate:
-                                image_url = candidate
-                                break
-                        if image_url:
+                # Cards also hold badge images (/cms/, e.g. "Yeni Sezon"), icons and
+                # 24x24 color swatches; the product photo is lazy-loaded via data-src.
+                for img_el in card.locator("img").all():
+                    for attr in ["data-src", "data-lazy-src", "src"]:
+                        candidate = img_el.get_attribute(attr) or ""
+                        if "/products/" in candidate and "size24x24" not in candidate:
+                            image_url = candidate
                             break
+                    if image_url:
+                        break
 
                 # Handle relative URLs and ensure absolute
                 if image_url:

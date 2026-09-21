@@ -61,6 +61,7 @@ export default function FeaturedDeals({ store, products, onSelectProduct }: Prop
                 {p.image_url ? (
                   <img
                     src={p.image_url}
+                    referrerPolicy="no-referrer"
                     alt=""
                     className="w-12 h-12 object-cover rounded bg-slate-100 shrink-0"
                     onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}

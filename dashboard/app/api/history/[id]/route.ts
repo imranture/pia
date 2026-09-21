@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   const { searchParams } = new URL(request.url);
-  const days = Math.min(parseInt(searchParams.get("days") || "30"), 90);
+  const days = Math.min(parseInt(searchParams.get("days") || "30"), 365);
   const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
 
   const db = serverClient();
