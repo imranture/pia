@@ -58,8 +58,10 @@ def run_one(scraper, db: DBClient) -> dict:
                     float(latest["current_price"]) - product["current_price"]
                 ) > 0.01
 
+                # Snapshot every run so the dashboard's 30-day window always has
+                # a latest price, even when it hasn't changed.
+                db.insert_price_snapshot(product_id, product)
                 if price_changed:
-                    db.insert_price_snapshot(product_id, product)
                     if latest is None:
                         stats["products_new"] += 1
                     else:
