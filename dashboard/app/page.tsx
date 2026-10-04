@@ -106,7 +106,7 @@ export default function Dashboard() {
             </div>
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-[10px] text-slate-400">Next.js · Supabase · Playwright</span>
+              <span className="text-[10px] text-slate-400">© {new Date().getFullYear()} Imran Ture</span>
               <button
                 onClick={() => setShowAbout(false)}
                 className="text-xs font-medium text-accent hover:opacity-80 transition-opacity"
