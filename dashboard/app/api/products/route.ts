@@ -12,22 +12,34 @@ export async function GET(request: NextRequest) {
   // Without a category filter (e.g. CategoryCoverage) we skip price history and
   // raise the cap so all stores/categories fit in one response.
   const withPrices = !!category;
-  const limit = Math.min(parseInt(searchParams.get("limit") || "50"), withPrices ? 1000 : 5000);
+  const limit = Math.min(parseInt(searchParams.get("limit") || "50"), withPrices ? 5000 : 20000);
 
   const db = serverClient();
 
-  let q = db
-    .from("products")
-    .select("id, name, brand, category, url, image_url, store_id, stores(id, name)")
-    .eq("is_active", true)
-    .order("store_id", { ascending: true })
-    .limit(limit);
+  // PostgREST caps a response at 1,000 rows, and several categories hold more
+  // active products than that, so page through them. Order by (store_id, id)
+  // to keep paging stable.
+  const PAGE = 1000;
+  const products: any[] = [];
+  while (products.length < limit) {
+    let q = db
+      .from("products")
+      .select("id, name, brand, category, url, image_url, store_id, stores(id, name)")
+      .eq("is_active", true)
+      .order("store_id", { ascending: true })
+      .order("id", { ascending: true })
+      .range(products.length, Math.min(products.length + PAGE, limit) - 1);
 
-  if (category) q = q.eq("category", category);
+    if (category) q = q.eq("category", category);
 
-  const { data: products, error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  if (!products?.length) return NextResponse.json([]);
+    const { data: page, error } = await q;
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!page?.length) break;
+    products.push(...page);
+    if (page.length < PAGE) break;
+  }
+
+  if (!products.length) return NextResponse.json([]);
 
   const filtered = store && store !== "all"
     ? products.filter((p: any) => p.stores?.name?.toLowerCase() === store.toLowerCase())
@@ -72,9 +84,37 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // Products not seen within the window (delisted, or past the scraped pages):
+  // fetch their last known price with no cutoff. At most ~8 rows per product,
+  // so 100 IDs per batch stays under PostgREST's 1,000-row response cap.
+  const staleIds = ids.filter((id: string) => !latestPrice[id]);
+  const staleBatches: string[][] = [];
+  for (let i = 0; i < staleIds.length; i += BATCH) staleBatches.push(staleIds.slice(i, i + BATCH));
+  const staleResults = await Promise.all(
+    staleBatches.map((batch) =>
+      db.from("price_history")
+        .select("product_id, current_price, scraped_at")
+        .in("product_id", batch)
+        .order("scraped_at", { ascending: false })
+    )
+  );
+  const lastKnown: Record<string, any> = {};
+  for (const row of staleResults.flatMap((r) => r.data ?? [])) {
+    if (!lastKnown[row.product_id]) lastKnown[row.product_id] = row;
+  }
+
   const result = filtered.map((p: any) => {
     const latest = latestPrice[p.id];
-    if (!latest) return { ...p, latest_price: null };
+    if (!latest) {
+      const known = lastKnown[p.id];
+      return {
+        ...p,
+        latest_price: null,
+        last_known_price: known
+          ? { current_price: Number(known.current_price), scraped_at: known.scraped_at }
+          : null,
+      };
+    }
 
     const current = Number(latest.current_price);
     const high = priceHigh[p.id] ?? current;

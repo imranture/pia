@@ -17,6 +17,8 @@ interface Product {
     discount_pct: number | null;
     in_stock: boolean;
   } | null;
+  // Set when the product wasn't seen in the last 30 days
+  last_known_price?: { current_price: number; scraped_at: string } | null;
 }
 
 type SortKey = "name" | "brand" | "store" | "price" | "discount";
@@ -29,6 +31,10 @@ interface Props {
   loading: boolean;
   onSelectProduct: (id: string) => void;
   selectedProduct: string | null;
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function formatTL(n: number) {
@@ -68,7 +74,8 @@ export default function ProductsTable({ store, category, products, loading, onSe
       Name: p.name,
       Store: p.stores?.name ?? p.brand,
       Category: p.category,
-      "Price (₺)": p.latest_price?.current_price ?? "",
+      "Price (₺)": p.latest_price?.current_price ?? p.last_known_price?.current_price ?? "",
+      "Price Date": p.last_known_price ? formatDate(p.last_known_price.scraped_at) : "",
       "Original Price (₺)": p.latest_price?.original_price ?? "",
       "Discount (%)": p.latest_price?.discount_pct != null ? Math.round(p.latest_price.discount_pct) : "",
       "In Stock": p.latest_price?.in_stock ? "Yes" : "No",
@@ -96,7 +103,7 @@ export default function ProductsTable({ store, category, products, loading, onSe
     if (sortKey === "name") { av = a.name; bv = b.name; }
     else if (sortKey === "brand") { av = a.brand; bv = b.brand; }
     else if (sortKey === "store") { av = a.stores?.name ?? ""; bv = b.stores?.name ?? ""; }
-    else if (sortKey === "price") { av = a.latest_price?.current_price ?? Infinity; bv = b.latest_price?.current_price ?? Infinity; }
+    else if (sortKey === "price") { av = a.latest_price?.current_price ?? a.last_known_price?.current_price ?? Infinity; bv = b.latest_price?.current_price ?? b.last_known_price?.current_price ?? Infinity; }
     else if (sortKey === "discount") { av = a.latest_price?.discount_pct ?? -1; bv = b.latest_price?.discount_pct ?? -1; }
     const cmp = typeof av === "string" ? av.localeCompare(bv as string) : (av as number) - (bv as number);
     return sortDir === "asc" ? cmp : -cmp;
@@ -190,6 +197,7 @@ export default function ProductsTable({ store, category, products, loading, onSe
               {paginated.map((p) => {
                 const isSelected = p.id === selectedProduct;
                 const price = p.latest_price?.current_price;
+                const lastKnown = p.last_known_price;
                 const origPrice = p.latest_price?.original_price;
                 const disc = p.latest_price?.discount_pct;
                 return (
@@ -228,6 +236,11 @@ export default function ProductsTable({ store, category, products, loading, onSe
                               {formatTL(origPrice)}
                             </span>
                           )}
+                        </div>
+                      ) : lastKnown ? (
+                        <div title="Not seen on the store in the last 30 days">
+                          <span className="text-slate-400 tabular-nums">{formatTL(lastKnown.current_price)}</span>
+                          <span className="block text-[10px] text-slate-400">last seen {formatDate(lastKnown.scraped_at)}</span>
                         </div>
                       ) : (
                         <span className="text-slate-300">—</span>
