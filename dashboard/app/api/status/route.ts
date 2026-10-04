@@ -20,8 +20,12 @@ export async function GET() {
     const diffMs = Date.now() - new Date(lastSuccess.finished_at).getTime();
     const diffH = Math.floor(diffMs / 3_600_000);
     const diffM = Math.floor((diffMs % 3_600_000) / 60_000);
+    // Scrapes run weekly, so days read better than a three-digit hour count.
+    const diffD = Math.floor(diffH / 24);
     label =
-      diffH > 0
+      diffD > 0
+        ? `${diffD} ${diffD === 1 ? "day" : "days"} ago`
+        : diffH > 0
         ? `${diffH}h ${diffM}m ago`
         : `${diffM}m ago`;
   }
