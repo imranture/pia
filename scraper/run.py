@@ -71,7 +71,10 @@ def run_one(scraper, db: DBClient) -> dict:
             except Exception as e:
                 print(f"  [{store_label}] DB error for '{product.get('name', '?')}': {e}")
 
-        db.finish_scrape_run(run_id, stats, "success")
+        # A store that yields nothing is blocked or broken, not healthy.
+        db.finish_scrape_run(
+            run_id, stats, "success" if stats["products_scraped"] else "failed"
+        )
         print(
             f"[{store_label}] Done — scraped:{stats['products_scraped']} "
             f"new:{stats['products_new']} updated:{stats['products_updated']}"

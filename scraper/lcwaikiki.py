@@ -1,3 +1,4 @@
+import os
 import random
 import re
 import time
@@ -40,16 +41,35 @@ class LCWaikikiScraper(BaseScraper):
             "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8",
         }
 
-        try:
-            resp = requests.get(listing_url, headers=headers, timeout=30)
-            resp.raise_for_status()
-        except Exception as e:
-            print(f"  [LCWaikiki] HTTP request failed: {e}")
-            return []
+        html = ""
+        if not os.environ.get("LCW_FORCE_READER"):
+            try:
+                resp = requests.get(listing_url, headers=headers, timeout=30)
+                resp.raise_for_status()
+                html = resp.text
+                print("  [LCWaikiki] Fetched directly")
+            except Exception as e:
+                print(f"  [LCWaikiki] HTTP request failed: {e}")
+
+        if not html:
+            # lcw.com returns 403 to GitHub Actions IPs; the reader fetches the
+            # page from its own servers and returns the same HTML.
+            try:
+                resp = requests.get(
+                    f"https://r.jina.ai/{listing_url}",
+                    headers={"x-return-format": "html"},
+                    timeout=90,
+                )
+                resp.raise_for_status()
+                html = resp.text
+                print("  [LCWaikiki] Fetched via reader")
+            except Exception as e:
+                print(f"  [LCWaikiki] Reader request failed: {e}")
+                return []
 
         time.sleep(random.uniform(1.0, 2.0))
 
-        soup = BeautifulSoup(resp.text, "html.parser")
+        soup = BeautifulSoup(html, "html.parser")
         cards = soup.select("div.product-card")
         if not cards:
             print("  [LCWaikiki] No product cards found in HTML.")
@@ -63,6 +83,10 @@ class LCWaikikiScraper(BaseScraper):
                     continue
 
                 href = a.get("href", "")
+                # Some cards link to the outfit ("Kombini") page, whose canonical
+                # URL is the plain product page.
+                if href.endswith("-mix-match"):
+                    href = href[: -len("-mix-match")]
                 url = href if href.startswith("http") else f"{BASE_URL}{href}"
                 # Use the URL slug as the unique ID — it's guaranteed unique per product
                 # page. data-optionid is a variant/color ID that can appear on multiple
