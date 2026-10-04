@@ -198,9 +198,9 @@ export default function Dashboard() {
       <footer className="border-t border-slate-200 mt-10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
           <span>PIA — Price Intelligence App · Next.js + Supabase + Playwright</span>
-          <span>
+          <span className="text-slate-300">
             Prices are collected once a week
-            {statusLabel && <span className="text-slate-300"> · last scraped {statusLabel}</span>}
+            {statusLabel && <span> · last scraped {statusLabel}</span>}
           </span>
           <span>© {new Date().getFullYear()} Imran Ture</span>
         </div>
